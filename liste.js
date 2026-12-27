@@ -16,6 +16,11 @@ let list=k<3?{'Petit sac':1,'Tenue de rechange':1,'Gourde':1}:{'Trousse':1,'Cray
 if(k>=5)Object.assign(list,{'Équerre':1,'Surligneurs':2})
 if(k>=8)Object.assign(list,{'Agenda':1,'Copies doubles (paquet)':1,'Classeur':1,'Pochettes transparentes (lot)':1})
 if(k>=12)list['Classeur']=2
+if(k<3)list['Pochette pour le change']=1
+if(k>=3)Object.assign(list,{'Ciseaux scolaires':1,'Taille-crayon':1,'Feutres (boîte)':1})
+if(k>=6)list['Compas']=1
+if(k>=8)Object.assign(list,{'Intercalaires (jeu)':1,'Rapporteur':1,'Pochette à rabats':1})
+if(k>=12)list['Copies simples (paquet)']=1
 for(let [n,v] of Object.entries(list))needs.set(n,(needs.get(n)||0)+v)
 })
 data.extra.forEach(n=>{if(!needs.has(n))needs.set(n,1)})

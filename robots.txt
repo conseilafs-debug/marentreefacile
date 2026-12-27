@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://marentreefacile.pages.dev/sitemap.xml
