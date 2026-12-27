@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculateur de moyenne avec coefficients | Ma Rentrée Facile</title><link rel="canonical" href="https://marentreefacile.pages.dev/moyenne/"><meta name="description" content="Calculez une moyenne sur 20 avec des notes sur des barèmes différents et des coefficients personnalisés."><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","headline":"Calculateur de moyenne avec coefficients","url":"https://marentreefacile.pages.dev/moyenne/","inLanguage":"fr-FR"}</script></head><body><nav><a href="/">✎ Ma Rentrée Facile</a><a class="" href="/liste/">Ma liste</a><a class="" href="/classes/">Par classe</a><a href="/calendrier/">Calendrier</a><a href="/#outils">Outils</a><a href="/#guides">Guides</a></nav><main><article><h1>Calculer sa moyenne sur 20</h1><p>Chaque note est ramenée sur 20 avant application du coefficient. Laissez une ligne vide pour l’ignorer. Un zéro saisi compte.</p><div id="notes"></div><button id="plus">Ajouter une note</button> <button onclick="location.reload()">Recommencer</button><h2><output id="result" aria-live="polite"></output></h2><p>Exemple avec 8/10 coefficient 1 et 12/20 coefficient 2. La moyenne vaut (16 + 24) ÷ 3, soit 13,33/20. Les règles de votre établissement peuvent différer.</p><a href="/devoirs/">Organiser les prochains devoirs</a>
+<script>
+const box=document.querySelector('#notes')
+function average(rows){
+let points=0,total=0
+for(let [n,b,c] of rows){
+if(n==='')continue
+if(!(b>0&&c>0&&+n>=0&&+n<=+b))return 'Vérifiez la note, le barème et le coefficient.'
+points+=20*n/b*c;total+=+c
+}
+return total?(points/total).toFixed(2).replace('.',',')+' / 20':'Saisissez vos notes'
+}
+function calc(){document.querySelector('#result').textContent=average([...box.children].map(r=>[...r.querySelectorAll('input')].map(i=>i.value)))}
+function add(){
+let d=document.createElement('div');d.className='row'
+d.innerHTML=['Note','Sur','Coefficient'].map((l,i)=>'<label>'+l+'<br><input type="number" step="any" min="0" value="'+['',20,1][i]+'"></label>').join('')+'<button aria-label="Retirer cette note">×</button>'
+d.lastChild.onclick=()=>{d.remove();calc()};box.append(d);calc()}
+document.querySelector('#plus').onclick=add;box.oninput=calc;add();add()
+</script></article></main><footer>© Conseil.afs <a class="" href="/contact/">Contact</a> <a class="" href="/a-propos/">À propos</a> <a class="" href="/mentions-legales/">Mentions légales</a> <a class="" href="/confidentialite/">Confidentialité</a> <a class="" href="/affiliation/">Affiliation</a></footer></body></html>

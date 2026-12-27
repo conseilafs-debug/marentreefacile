@@ -2,7 +2,7 @@ const q=id=>document.getElementById(id), key='rentree-v1'
 let data={classes:[],items:{},extra:[]}
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{q('status').textContent='Sauvegarde locale indisponible'}}
-function draw(){
+function draw(imported=new Map()){
 let needs=new Map()
 q('kids').replaceChildren()
 data.classes.forEach((c,i)=>{
@@ -24,6 +24,11 @@ if(k>=12)list['Copies simples (paquet)']=1
 for(let [n,v] of Object.entries(list))needs.set(n,(needs.get(n)||0)+v)
 })
 data.extra.forEach(n=>{if(!needs.has(n))needs.set(n,1)})
+for(let [n,v] of imported){
+let current=needs.has(n)?data.items[n]?.count??needs.get(n):0
+if(!needs.has(n)){data.extra.push(n);needs.set(n,1)}
+data.items[n]={base:needs.get(n),stock:0,price:0,...data.items[n],count:current+v,done:false}
+}
 q('rows').replaceChildren()
 let rows=[]
 for(let [n,v] of needs){
@@ -43,6 +48,7 @@ el.onchange=()=>{if(field!=='done')el.value=x[field]}
 tr.insertCell().append(el)
 }
 rows.push([x,tr.insertCell()])
+Array.from(tr.cells).forEach((cell,j)=>cell.dataset.label=['','Besoin','En stock','€/unité','Acheté','Reste'][j])
 }
 function calc(){
 let total=0,left=0,missing=0
@@ -67,3 +73,20 @@ q('add').onclick=()=>{data.classes.push(q('level').value);draw()}
 q('custom').onsubmit=e=>{e.preventDefault();let n=q('item').value.trim();if(n&&!Object.hasOwn(Object.prototype,n)&&!data.extra.includes(n))data.extra.push(n);q('item').value='';draw()}
 q('clear').onclick=()=>{if(confirm('Effacer toute la liste et les prix ?')){data={classes:[],items:{},extra:[]};draw()}}
 draw()
+function parseList(raw){
+let result=new Map()
+for(let line of raw.split(/\r?\n/)){
+let clean=line.trim().replace(/^[-•*]\s*/,'')
+if(!clean)continue
+let m=clean.match(/^(\d{1,3})\s+(?:[x×]\s+)?(.+)$/i)
+let name=(m?m[2]:clean).trim().replace(/\s+/g,' ')
+if(!name||Object.hasOwn(Object.prototype,name)||name.length>100||m&&+m[1]===0)throw Error()
+let n=[...Object.keys(data.items),...result.keys()].find(v=>v.toLowerCase()===name.toLowerCase())||name
+result.set(n,(result.get(n)||0)+(m?+m[1]:1))
+}
+return result}
+q('generate').onclick=()=>{
+let parts
+try{parts=parseList(q('bulk').value)}catch{q('feedback').textContent='Vérifiez les lignes (100 caractères maximum, quantité positive).';return}
+if(!parts.size){q('feedback').textContent='Ajoutez au moins un article.';return}
+draw(parts);q('bulk').value='';q('feedback').textContent=parts.size+' référence(s) ajoutée(s). Vérifiez les quantités ci-dessous.'}
